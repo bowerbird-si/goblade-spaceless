@@ -1,0 +1,174 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "hedronium/spaceless-blade"
+version = "3.0.0"
+commit = "bab2c0d5eaf754876d0d057c6a3d81c239f4e8a9"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/Hedronium/SpacelessBlade"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 124
+source = "github.com/bowerbird-si/oxblade-spaceless@cd389245e50ea62696e87ff9acd2d37b6decae4e:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-14
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "spaceless-block"
+upstream = "@spaceless followed by @endspaceless: whitespace between > and < is removed"
+status = "planned"
+core = true
+
+[[ability]]
+id = "spaceless-nested"
+upstream = "Blocks nested in each other (nested output buffers)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "spaceless-literal-content"
+upstream = "The regex is applied to rendered HTML without regard for <pre>, <textarea>, <script> or inline elements"
+status = "planned"
+core = true
+
+[[ability]]
+id = "spaceless-whitespace"
+upstream = "The replacement @endspaceless applies between a > and a <: exactly the six whitespace bytes 0x09 to 0x0D and 0x20"
+status = "planned"
+core = false
+
+[[ability]]
+id = "spaceless-rendered-content"
+upstream = "Echoes, includes, components, slots, stacks, @once, sections and control structures inside the block"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive-newlines"
+upstream = "Both directives compile to a whole PHP tag and drop the newline after it, unless a comment stands between them (directive-after-comment)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive-opener-arguments"
+upstream = "@spaceless($expression): arguments that parse, check and evaluate are ignored, as long as no comment stands inside them (directive-after-comment)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-syntax"
+upstream = "How Blade recognises the two directive names"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider-registration"
+upstream = "SpacelessBladeProvider::boot() registers both directives with Blade::directive"
+status = "planned"
+core = true
+
+[[ability]]
+id = "package-discovery"
+upstream = "extra.laravel.providers: Laravel discovers and boots the provider"
+status = "planned"
+core = true
+
+[[ability]]
+id = "registration-conflict"
+upstream = "Blade::directive: a directive registered again replaces the earlier one; any name can be registered"
+status = "planned"
+core = false
+
+[[ability]]
+id = "shared-closer"
+upstream = "Blade::directive: one handler per directive name, owned by whoever registered last"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-after-comment"
+upstream = "BladeCompiler: comments are removed and the text around them joined before directives and their newlines are found"
+status = "planned"
+core = false
+
+[[ability]]
+id = "spaceless-unclosed"
+upstream = "@spaceless without @endspaceless, or with a closer that never runs"
+status = "planned"
+core = false
+
+[[ability]]
+id = "endspaceless-unopened"
+upstream = "@endspaceless without @spaceless"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block-across-control-flow"
+upstream = "A block opened in one branch or loop iteration and closed outside it"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block-across-views"
+upstream = "A block opened in one view and closed in another included view"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block-crosses-another-capture"
+upstream = "A block that opens before a @push or a section and closes inside it"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block-exited-early"
+upstream = "@break or @continue inside a block"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-closer-arguments"
+upstream = "@endspaceless($expression), and @endspaceless( that is never closed: argument text on the closer"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-opener-arguments-unparsable"
+upstream = "@spaceless(1 +), @spaceless($x) and @spaceless( without a closing parenthesis: argument text PHP never parses"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-opener-arguments-fail-to-check-or-evaluate"
+upstream = "@spaceless(1 / 0) and an argument naming a binding that does not exist: PHP never evaluates the expression"
+status = "planned"
+core = false
+
+[[ability]]
+id = "binding-inside-block"
+upstream = "A variable assigned inside the block stays readable after it"
+status = "planned"
+core = false
+
+[[ability]]
+id = "directive-text-inside-an-echo"
+upstream = "{{ '@endspaceless' }} inside a block"
+status = "planned"
+core = false
+
+[[ability]]
+id = "parent-inside-block"
+upstream = "@parent directly inside a block"
+status = "planned"
+core = false
