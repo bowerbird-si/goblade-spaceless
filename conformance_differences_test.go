@@ -3,10 +3,11 @@ package spaceless_test
 import "github.com/bowerbird-si/goblade"
 
 type conformanceDifference struct {
-	php     phpResult
-	html    string
-	kind    error
-	message string
+	php        phpResult
+	html       string
+	kind       error
+	message    string
+	strictKind error
 }
 
 // Pin both sides of each documented difference so an upstream change can
@@ -78,6 +79,11 @@ var differences = map[string]conformanceDifference{
 		php:     phpResult{HTML: new("A <b>x</b><i>y</i> Z"), Buffers: new(0)},
 		kind:    goblade.ErrType,
 		message: "division by zero",
+	},
+	"opener-argument-missing-variable": {
+		php:        phpResult{HTML: new("A <b>x</b><i>y</i> Z"), Buffers: new(0)},
+		html:       "A <b>x</b><i>y</i> Z",
+		strictKind: goblade.ErrMissingKey,
 	},
 	"crosses-a-push": {
 		php:     phpResult{HTML: new("A  [ <b>x</b>  <i>y</i><u>u</u>  <b>z</b> ] Z"), Buffers: new(0)},

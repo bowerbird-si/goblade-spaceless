@@ -20,8 +20,9 @@ func packages() []framework.Package {
 ```
 
 Set `framework.Options.Packages` to that list when constructing the app. You can also use
-`spacelessapp.Package()` as the Blade package entry for a new app. It accepts GoBlade's Laravel
-options, for example `spacelessapp.Package(bladeapp.WithFS(views))`.
+`spacelessapp.Package()` as the Blade package entry for a new app instead of `bladeapp.Package` (do
+not register both, as each registers the Blade service). It accepts GoBlade's Laravel options, for
+example `spacelessapp.Package(bladeapp.WithFS(views))`.
 
 Put the template below in `resources/blade/page.blade.html`:
 
@@ -49,15 +50,19 @@ Import `go.laravel.com/web` for the request and response types. The response bod
 ## Check views before serving
 
 GoBlade v0.8.0 discovers directive declarations in the Go packages selected by `--pkg`. Include the
-adapter package when checking spaceless views, even if your app uses the Laravel wrapper:
+adapter package alongside your application's view-model packages when checking spaceless views, even
+if your app uses the Laravel wrapper:
 
 ```shellscript
 go run github.com/bowerbird-si/goblade/cmd/goblade@v0.8.0 check \
-  --views resources/blade --pkg github.com/bowerbird-si/goblade-spaceless/blade
+  --views resources/blade \
+  --pkg ./internal/views \
+  --pkg github.com/bowerbird-si/goblade-spaceless/blade
 ```
 
-This checks the templates with the directive pair registered. Application-specific types and
-registrations come from the Go package sources selected for the checker.
+If your views use untyped maps only, `--pkg github.com/bowerbird-si/goblade-spaceless/blade` is
+enough on its own. Application-specific types and registrations come from the Go package sources
+selected for the checker.
 
 GoBlade reports a conflicting marker as `goblade.ErrSyntax` when you render. The Laravel framework
 can create the app before the first view render. Use a view smoke test to catch such errors during

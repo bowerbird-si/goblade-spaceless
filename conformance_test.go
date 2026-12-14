@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/bowerbird-si/goblade"
@@ -27,10 +28,10 @@ type conformanceCase struct {
 }
 
 // GoBlade uses := to declare a view-local binding. Keep the fixture files
-// identical to their owner and translate those two declarations at replay time.
-var goTemplates = map[string]string{
-	"variable-named-component":      "@let(component := 'c')\n@spaceless {{ component }} <b> </b>@endspaceless\n",
-	"binding-made-inside-the-block": "@spaceless @let(msg := 'new') <b>x</b> @endspaceless [{{ msg }}]",
+// identical to their owner and rewrite only the @let declaration at replay time.
+var goLetBindings = map[string]struct{ old, replacement string }{
+	"variable-named-component":      {"@let(component = 'c')", "@let(component := 'c')"},
+	"binding-made-inside-the-block": {"@let(msg = 'new')", "@let(msg := 'new')"},
 }
 
 type phpResult struct {
@@ -54,16 +55,27 @@ func readCases[T any](t *testing.T, path string) []T {
 	return file.Cases
 }
 
-func renderCase(tc conformanceCase) (string, error) {
+func renderCase(t *testing.T, tc conformanceCase, renderOpts ...goblade.RenderOption) (string, error) {
+	t.Helper()
 	views := map[string]string{"main": source(tc.Template, tc.Rust)}
-	if translated, ok := goTemplates[tc.ID]; ok {
-		views["main"] = translated
+	if binding, ok := goLetBindings[tc.ID]; ok {
+		if strings.Count(views["main"], binding.old) != 1 {
+			t.Fatalf("expected one %q declaration in %s, got %q", binding.old, tc.ID, views["main"])
+		}
+		views["main"] = strings.Replace(views["main"], binding.old, binding.replacement, 1)
 	}
 	for name, view := range tc.Views {
 		views[name] = source(view.PHP, view.Rust)
 	}
+	var data map[string]any
+	if tc.Data != nil {
+		data = make(map[string]any, len(tc.Data))
+		for k, v := range tc.Data {
+			data[k] = v
+		}
+	}
 	for _, key := range tc.HTMLData {
-		tc.Data[key] = goblade.TrustedHTML(tc.Data[key].(string))
+		data[key] = goblade.TrustedHTML(data[key].(string))
 	}
 
 	options := []goblade.Option{goblade.WithLoader(goblade.MemoryLoader(views)), blade.Option()}
@@ -82,7 +94,7 @@ func renderCase(tc conformanceCase) (string, error) {
 			options = append(options, other)
 		}
 	}
-	return goblade.New(options...).Render("main", tc.Data)
+	return goblade.New(options...).Render("main", data, renderOpts...)
 }
 
 func source(php string, rust *string) string {
@@ -109,7 +121,7 @@ func TestConformance(t *testing.T) {
 						t.Fatalf("duplicate, empty, or mismatched case ID %q vs %q", tc.ID, result.ID)
 					}
 					seen[tc.ID] = true
-					got, err := renderCase(tc)
+					got, err := renderCase(t, tc)
 					if difference, ok := differences[tc.ID]; ok {
 						wantPHP := difference.php
 						wantPHP.ID = tc.ID
@@ -127,6 +139,12 @@ func TestConformance(t *testing.T) {
 						}
 						if got != difference.html || err != nil {
 							t.Fatalf("GoBlade got %q, %v; want %q", got, err, difference.html)
+						}
+						if difference.strictKind != nil {
+							strictGot, strictErr := renderCase(t, tc, goblade.StrictMissingKeys(true))
+							if strictGot != "" || !errors.Is(strictErr, difference.strictKind) {
+								t.Fatalf("GoBlade strict mode got %q, %v; want empty output and %v", strictGot, strictErr, difference.strictKind)
+							}
 						}
 						return
 					}
