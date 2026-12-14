@@ -17,158 +17,318 @@ source = "github.com/bowerbird-si/oxblade-spaceless@cd389245e50ea62696e87ff9acd2
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
-# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
-# row's status and tests for this port; the ids stay the owner's.
+# Ability IDs come from the Rust fixture owner. TestConformance replays each case reference.
 
 [[ability]]
 id = "spaceless-block"
 upstream = "@spaceless followed by @endspaceless: whitespace between > and < is removed"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/block.json#readme-example",
+  "testdata/cases/block.json#same-line",
+  "testdata/cases/block.json#block-at-end-of-file",
+  "blade_test.go::TestBladeRender",
+]
 
 [[ability]]
 id = "spaceless-nested"
 upstream = "Blocks nested in each other (nested output buffers)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/block.json#nested-three-levels",
+  "testdata/cases/block.json#nested-with-text-between",
+  "blade_test.go::TestBladeOutputBudget",
+]
 
 [[ability]]
 id = "spaceless-literal-content"
 upstream = "The regex is applied to rendered HTML without regard for <pre>, <textarea>, <script> or inline elements"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/block.json#pre-several-lines",
+  "testdata/cases/block.json#script-template-literal",
+]
 
 [[ability]]
 id = "spaceless-whitespace"
 upstream = "The replacement @endspaceless applies between a > and a <: exactly the six whitespace bytes 0x09 to 0x0D and 0x20"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/whitespace.json#between-tags-vertical-tab",
+  "testdata/cases/whitespace.json#no-break-space-character-stays",
+  "testdata/cases/whitespace.json#two-candidates",
+  "spaceless_test.go::TestSpacelessBytes",
+]
 
 [[ability]]
 id = "spaceless-rendered-content"
 upstream = "Echoes, includes, components, slots, stacks, @once, sections and control structures inside the block"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/rendered.json#named-slot-of-enclosing-component-inside",
+  "testdata/cases/rendered.json#section-with-parent-inside-the-block",
+  "testdata/cases/rendered.json#stack-inside-is-collapsed",
+]
 
 [[ability]]
 id = "directive-newlines"
 upstream = "Both directives compile to a whole PHP tag and drop the newline after it, unless a comment stands between them (directive-after-comment)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/directives.json#crlf-after-both-directives",
+  "testdata/cases/directives.json#spaces-then-newline-after-closer",
+]
 
 [[ability]]
 id = "directive-opener-arguments"
 upstream = "@spaceless($expression): arguments that parse, check and evaluate are ignored, as long as no comment stands inside them (directive-after-comment)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/directives.json#opener-argument-string",
+  "testdata/cases/directives.json#opener-two-arguments",
+]
 
 [[ability]]
 id = "directive-syntax"
 upstream = "How Blade recognises the two directive names"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade matches registered directive names case-insensitively. PHP matches their registered spelling."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/directives.json#escaped-with-two-at-signs",
+  "testdata/cases/directives.json#inside-verbatim",
+  "testdata/cases/directives.json#names-are-case-sensitive",
+]
 
 [[ability]]
 id = "provider-registration"
 upstream = "SpacelessBladeProvider::boot() registers both directives with Blade::directive"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "laravel/package_test.go::TestLaravelPackage",
+]
 
 [[ability]]
 id = "package-discovery"
 upstream = "extra.laravel.providers: Laravel discovers and boots the provider"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Register the directive pair explicitly via Package or BladeOption in Laravel for Go."
+tests = [
+  "laravel/package_test.go::TestLaravelPackage",
+]
 
 [[ability]]
 id = "registration-conflict"
 upstream = "Blade::directive: a directive registered again replaces the earlier one; any name can be registered"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade reports ErrSyntax on render when a distinct registration collides with a marker. A later registration of the same opener replaces its previous registration."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#closer-registered-again",
+  "blade_test.go::TestBladeRegistration",
+  "laravel/package_test.go::TestLaravelConflict",
+]
 
 [[ability]]
 id = "shared-closer"
 upstream = "Blade::directive: one handler per directive name, owned by whoever registered last"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade rejects a closing marker shared by two block directives in either registration order."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#other-block-shares-the-closer",
+  "testdata/cases/differences.json#spaceless-shares-the-other-closer",
+]
 
 [[ability]]
 id = "directive-after-comment"
 upstream = "BladeCompiler: comments are removed and the text around them joined before directives and their newlines are found"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade strips comments before matching directives, as PHP does. When joining the surrounding text leaves an unbalanced block, GoBlade reports ErrSyntax instead of leaving PHP buffers unbalanced."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#directive-after-a-comment",
+  "testdata/cases/differences.json#closer-after-a-comment",
+  "testdata/cases/differences.json#opener-after-a-comment",
+  "testdata/cases/differences.json#comment-splitting-the-opener",
+  "testdata/cases/differences.json#comment-joining-an-escape",
+  "testdata/cases/differences.json#comment-splitting-both",
+  "testdata/cases/differences.json#comment-between-closer-and-its-cr-lf",
+  "testdata/cases/differences.json#comment-inside-opener-arguments",
+  "testdata/cases/differences.json#comment-between-the-directives",
+  "testdata/cases/differences.json#comment-joining-an-escape-block",
+]
 
 [[ability]]
 id = "spaceless-unclosed"
 upstream = "@spaceless without @endspaceless, or with a closer that never runs"
-status = "planned"
+status = "diverged"
 core = false
+reason = "A block without a closer fails to compile. PHP can render with extra output buffers still open."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#unclosed-at-end",
+  "testdata/cases/differences.json#closed-in-the-else-branch",
+  "check_test.go::TestCheck",
+]
 
 [[ability]]
 id = "endspaceless-unopened"
 upstream = "@endspaceless without @spaceless"
-status = "planned"
+status = "diverged"
 core = false
+reason = "A stray closer fails to compile. PHP can close an output buffer it did not open."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#unopened-with-text-around",
+  "check_test.go::TestCheck",
+]
 
 [[ability]]
 id = "block-across-control-flow"
 upstream = "A block opened in one branch or loop iteration and closed outside it"
-status = "planned"
+status = "diverged"
 core = false
+reason = "The pair must be inside one branch and loop body or surround the whole control structure."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#opened-and-closed-in-separate-branches",
+  "testdata/cases/differences.json#opened-in-a-loop-closed-after",
+  "check_test.go::TestCheck",
+]
 
 [[ability]]
 id = "block-across-views"
 upstream = "A block opened in one view and closed in another included view"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Each view is compiled separately. The closing marker must be in the same view as its opener."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#opened-and-closed-in-included-views",
+]
 
 [[ability]]
 id = "block-crosses-another-capture"
 upstream = "A block that opens before a @push or a section and closes inside it"
-status = "planned"
+status = "diverged"
 core = false
+reason = "The pair cannot cross a section or stack capture boundary."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#crosses-a-push",
+  "testdata/cases/differences.json#crosses-a-section",
+]
 
 [[ability]]
 id = "block-exited-early"
 upstream = "@break or @continue inside a block"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade compacts the partial capture before forwarding break or continue. PHP leaves an output buffer open."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#break-inside",
+  "testdata/cases/differences.json#continue-inside",
+  "blade_test.go::TestBladeRender",
+]
 
 [[ability]]
 id = "directive-closer-arguments"
 upstream = "@endspaceless($expression), and @endspaceless( that is never closed: argument text on the closer"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Both engines discard balanced closer arguments. GoBlade rejects an unclosed argument list that PHP renders as literal text."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#closer-with-arguments",
+  "testdata/cases/differences.json#closer-empty-parentheses",
+  "testdata/cases/differences.json#closer-unclosed-parenthesis",
+  "blade_test.go::TestBladeRender",
+]
 
 [[ability]]
 id = "directive-opener-arguments-unparsable"
 upstream = "@spaceless(1 +), @spaceless($x) and @spaceless( without a closing parenthesis: argument text PHP never parses"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade requires a valid GoBlade argument list. PHP need not parse argument expressions."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#opener-argument-the-parser-rejects",
+  "testdata/cases/differences.json#opener-unclosed-parenthesis",
+  "check_test.go::TestCheck",
+]
 
 [[ability]]
 id = "directive-opener-arguments-fail-to-check-or-evaluate"
 upstream = "@spaceless(1 / 0) and an argument naming a binding that does not exist: PHP never evaluates the expression"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade checks and evaluates opening arguments, failing on division by zero. Missing values are tolerated by default and fail when strict missing-key handling is enabled."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#opener-argument-divides-by-zero",
+  "testdata/cases/differences.json#opener-argument-missing-variable",
+  "blade_test.go::TestBladeArguments",
+  "check_test.go::TestCheck",
+]
 
 [[ability]]
 id = "binding-inside-block"
 upstream = "A variable assigned inside the block stays readable after it"
-status = "planned"
+status = "diverged"
 core = false
+reason = "A binding declared in a GoBlade block belongs to its child scope and is unavailable after the closer."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#binding-made-inside-the-block",
+  "blade_test.go::TestBladeRender",
+]
 
 [[ability]]
 id = "directive-text-inside-an-echo"
 upstream = "{{ '@endspaceless' }} inside a block"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade renders a marker quoted inside an echo as text. PHP compilation can turn it into a parse error."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#directive-text-inside-an-echo",
+]
 
 [[ability]]
 id = "parent-inside-block"
 upstream = "@parent directly inside a block"
-status = "planned"
+status = "diverged"
 core = false
+reason = "GoBlade carries deferred section parents with an unchanged capture. A rewritten capture loses the deferred parent markers because the block callback receives only the text."
+tests = [
+  "conformance_test.go::TestConformance",
+  "testdata/cases/differences.json#parent-inside-the-block",
+  "testdata/cases/rendered.json#parent-outside-the-block",
+  "blade_test.go::TestBladeUnchangedCapturePreservesParent",
+]

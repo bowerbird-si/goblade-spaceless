@@ -1,0 +1,47 @@
+tagline = "Remove whitespace between tags with @spaceless in GoBlade and Laravel for Go."
+lead = "A port of hedronium/spaceless-blade v3.0.0. Render a Blade block, then collapse ASCII whitespace between a greater-than sign and a less-than sign. The conformance suite replays 124 PHP fixtures."
+install = "go get github.com/bowerbird-si/goblade-spaceless"
+
+[[feature]]
+title = "Exact ASCII whitespace"
+text = "Remove runs of space, tab, line feed, vertical tab, form feed or carriage return between markup boundaries."
+
+[[feature]]
+title = "GoBlade block directive"
+text = "Render nested blocks, includes and loops under the engine's output and work budgets."
+
+[[feature]]
+title = "Laravel for Go"
+text = "Add the option to an app's Blade package or use the provided package constructor."
+
+[[feature]]
+title = "Go string helper"
+text = "Use Spaceless on HTML already in memory. The root package imports only the standard library."
+
+[[example]]
+title = "Compact a template block"
+lang = "blade"
+code = '''
+@spaceless
+<nav>
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+</nav>
+@endspaceless
+'''
+
+[[example]]
+title = "Compact an HTML string"
+lang = "go"
+code = '''
+html := spaceless.Spaceless("<b>One</b> <i>Two</i>")
+// <b>One</b><i>Two</i>
+'''
+
+[[example]]
+title = "Register with GoBlade"
+lang = "go"
+code = '''
+engine := goblade.New(blade.Option())
+html, err := engine.RenderString("@spaceless<b> </b>@endspaceless", nil)
+'''

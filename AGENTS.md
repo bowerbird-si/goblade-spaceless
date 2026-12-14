@@ -40,7 +40,10 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `*.go` | The package `gobladespaceless` |
+| `*.go` | The framework-free `spaceless` package and its tests |
+| `blade/` | GoBlade block directive option |
+| `laravel/` | Laravel for Go package registration |
+| `testdata/cases/` | Inputs copied from the Rust port |
 | `docs/` | User documentation, published on oss.bowerbird.si |
 | `design/` | Specs, decisions, threat model |
 | `testdata/conformance/` | The shared PHP fixtures, copied from their owner |

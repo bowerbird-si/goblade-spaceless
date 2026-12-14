@@ -1,39 +1,39 @@
 # goblade-spaceless
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/goblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/goblade-spaceless/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/goblade-spaceless/blob/main/docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20124%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/goblade-spaceless/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/goblade-spaceless/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/goblade-spaceless) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/goblade-spaceless/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20124%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Go port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/SpacelessBlade): remove whitespace between HTML tags with the @spaceless directive for goblade.
-
-It aims to produce the same output as the PHP package on Go, and is tested against fixtures
-that PHP itself generates.
-
-**Status:** in development, not released yet.
+Go port of [`hedronium/spaceless-blade`](https://github.com/Hedronium/SpacelessBlade).
+Render a GoBlade block, then remove runs of ASCII whitespace between `>` and `<`. For an HTML
+string you already have, call `spaceless.Spaceless(html)` directly.
 
 ## Quick start
 
-```sh
+```shellscript
 go get github.com/bowerbird-si/goblade-spaceless
 ```
 
 ```go
-package gobladespaceless_test
+package spaceless_test
 
 import (
 	"fmt"
 
-	"github.com/bowerbird-si/goblade-spaceless"
+	"github.com/bowerbird-si/goblade"
+	"github.com/bowerbird-si/goblade-spaceless/blade"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(gobladespaceless.Version != "")
-	// Output: true
+	engine := goblade.New(blade.Option())
+	html, err := engine.RenderString("@spaceless\n<b>One</b> <i>{{ word }}</i>\n@endspaceless", map[string]any{"word": "<two>"})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(html)
+	// Output: <b>One</b><i>&lt;two&gt;</i>
 }
 ```
-
-The same code is in [`example_test.go`](example_test.go); CI compiles it, and runs it when it has an `// Output:` line.
 
 ## PHP parity
 
@@ -42,32 +42,47 @@ Follows [hedronium/spaceless-blade](https://github.com/Hedronium/SpacelessBlade)
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 25 | 0 | 0 | 25 | 124 | 2026-12-14 |
+| full | 25 | 8 | 17 | 0 | 124 | 2026-12-14 |
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/goblade-spaceless/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- GoBlade pairs both markers in the same view, branch, loop and capture. Missing or stray markers and pairs that cross those boundaries produce syntax errors. `@break` and `@continue` compact the partial body before transferring control.
+- Directive names are case-insensitive. Quoted markers inside echoes are text. Comments are stripped before recognizing markers. If this leaves the block unbalanced, the template fails to compile.
+- Opener arguments must parse and evaluate as GoBlade expressions. Balanced closer arguments are consumed. Unclosed argument lists fail to parse. Omit unused arguments when migrating.
+- New bindings inside the block are local to it. Move a direct `@parent` outside the block because rewriting the capture can drop its deferred parent.
+- Register the directive explicitly in Laravel for Go. A distinct directive sharing a marker causes a GoBlade syntax error on render. Re-registering the same opener replaces its previous registration.
+
+See [Migrating from PHP](docs/migrating-from-php.md) for examples and the [parity matrix](parity.toml)
+for the fixture references.
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/goblade-spaceless/blob/main/docs/index.md).
+Pass `blade.Option()` to a standalone GoBlade engine. In Laravel for Go, use
+`spacelessapp.Package()` or add `spacelessapp.BladeOption()` to your existing Blade package.
+See [Getting started](docs/getting-started.md) and [Laravel for Go](docs/laravel.md).
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/goblade-spaceless` | none | — | — | 1.27 |
+| `github.com/bowerbird-si/goblade-spaceless` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
 <!-- /kit:compatibility -->
 
+The Blade adapters use GoBlade v0.8.0.
+
 <!-- kit:counts -->
-2 tests · 124 PHP fixtures (counted by `kit readme`)
+16 tests · 124 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`oxblade-spaceless`](https://github.com/bowerbird-si/oxblade-spaceless): the Rust version of this package.
+- [`goblade`](https://github.com/bowerbird-si/goblade) ([docs](https://oss.bowerbird.si/goblade/)): the Blade engine that renders the directives.
 <!-- /kit:related -->
 
 ## Contributing
@@ -83,8 +98,10 @@ Based on [hedronium/spaceless-blade](https://github.com/Hedronium/SpacelessBlade
 
 ## Status and licence
 
-Maintenance status: active.
+Version 0.1.0 is alpha. Maintenance is active.
 
 <!-- kit:licence -->
 Licence: [MIT](LICENSE).
 <!-- /kit:licence -->
+
+Community package, not affiliated with Laravel.

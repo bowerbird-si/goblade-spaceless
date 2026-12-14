@@ -1,11 +1,48 @@
 # Getting started
 
-This page shows how to add goblade-spaceless to a project and where to go from there.
+Install goblade-spaceless, register the block on a GoBlade engine, and render a template containing ordinary escaped echoes.
 
-Add the module:
+Use Go 1.27 or newer and GoBlade v0.8.0. In a Go module, run:
 
-```sh
+```shellscript
 go get github.com/bowerbird-si/goblade-spaceless
 ```
 
-Then follow the quick start in the [README](https://github.com/bowerbird-si/goblade-spaceless#quick-start).
+Save this as `main.go` and run `go run .`:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/bowerbird-si/goblade"
+	"github.com/bowerbird-si/goblade-spaceless/blade"
+)
+
+func main() {
+	engine := goblade.New(blade.Option())
+	html, err := engine.RenderString(
+		"@spaceless\n<b>One</b> <i>{{ word }}</i>\n@endspaceless",
+		map[string]any{"word": "<two>"},
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Print(html)
+}
+```
+
+```html
+<b>One</b><i>&lt;two&gt;</i>
+```
+
+Use the same option with `goblade.WithLoader` for named views. In Laravel for Go, pass
+`spacelessapp.BladeOption()` to your existing `goblade/laravel.Package`. See [Laravel for Go](laravel.md)
+for the imports and package configuration.
+
+For already-rendered markup, import `github.com/bowerbird-si/goblade-spaceless` and call
+`spaceless.Spaceless(html)`. The root package uses only the Go standard library.
+See [The spaceless directive](spaceless.md) for the exact replacement and [Cookbook](cookbook.md) for
+examples with loops and includes.
