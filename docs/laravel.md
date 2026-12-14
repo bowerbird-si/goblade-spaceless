@@ -49,20 +49,19 @@ Import `go.laravel.com/web` for the request and response types. The response bod
 
 ## Check views before serving
 
-GoBlade v0.8.0 discovers directive declarations in the Go packages selected by `--pkg`. Include the
-adapter package alongside your application's view-model packages when checking spaceless views, even
-if your app uses the Laravel wrapper:
+GoBlade v0.8.0 discovers directive declarations in the Go package pattern passed to `--pkg` (which
+accepts a single pattern, defaulting to `./...`). Point `--pkg` at the adapter package to check
+`@spaceless` / `@endspaceless` syntax in templates that use untyped maps:
 
 ```shellscript
 go run github.com/bowerbird-si/goblade/cmd/goblade@v0.8.0 check \
   --views resources/blade \
-  --pkg ./internal/views \
   --pkg github.com/bowerbird-si/goblade-spaceless/blade
 ```
 
-If your views use untyped maps only, `--pkg github.com/bowerbird-si/goblade-spaceless/blade` is
-enough on its own. Application-specific types and registrations come from the Go package sources
-selected for the checker.
+Because `--pkg` selects a single pattern in GoBlade v0.8.0, pointing it at the adapter package does
+not also load your application's view-model packages. Keep a render smoke test alongside
+`goblade check` when checking views that combine `@spaceless` with application view models.
 
 GoBlade reports a conflicting marker as `goblade.ErrSyntax` when you render. The Laravel framework
 can create the app before the first view render. Use a view smoke test to catch such errors during
