@@ -8,7 +8,7 @@ Find the GoBlade registration, template syntax or render budget behind an unexpe
 | `expected @endspaceless` or `unexpected closing or branch marker` | Balance the pair in the same branch, loop, view and capture. Look for an adjacent Blade comment that joined the marker to other text. |
 | `duplicate directive marker` | Look for a distinct block, inline directive, region or condition using either marker. Give that registration a different name. |
 | An argument triggers a syntax or evaluation error | Remove the unused argument list. GoBlade evaluates opener arguments and requires balanced parentheses on both markers. |
-| An inherited section is missing | Move `@parent` outside the block. Rewritten captures can lose deferred section parents in GoBlade v0.8.0. |
+| An inherited section is missing | Move `@parent` outside the block. Rewritten captures can lose deferred section parents in GoBlade v0.9.0. |
 | A local binding is missing after the block | Declare it before the opener so the outer scope can read it. |
 | Spaces disappear between inline tags or in scripts | Tighten the block to exclude whitespace-sensitive markup, or use `&nbsp;` where a no-break space is intended. |
 | Whitespace survives at the edges | The scan requires `>` on one side and `<` on the other. Inspect the literal whitespace around those edges in the template. |

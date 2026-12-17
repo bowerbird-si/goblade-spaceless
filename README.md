@@ -69,10 +69,10 @@ See [Getting started](docs/getting-started.md) and [Laravel for Go](docs/laravel
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/goblade-spaceless` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
+| `github.com/bowerbird-si/goblade-spaceless` | `go.laravel.com` v0.4.0 | v0.4.0 | v0.4.0 | 1.27 |
 <!-- /kit:compatibility -->
 
-The Blade adapters use GoBlade v0.8.0.
+The Blade adapters use GoBlade v0.9.0.
 
 <!-- kit:counts -->
 16 tests · 124 PHP fixtures · 2 fuzz targets (counted by `kit readme`)

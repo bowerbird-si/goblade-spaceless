@@ -2,7 +2,7 @@
 
 Install goblade-spaceless, register the block on a GoBlade engine, and render a template containing ordinary escaped echoes.
 
-Use Go 1.27 or newer and GoBlade v0.8.0. In a Go module, run:
+Use Go 1.27 or newer and GoBlade v0.9.0. In a Go module, run:
 
 ```shellscript
 go get github.com/bowerbird-si/goblade-spaceless

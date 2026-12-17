@@ -43,7 +43,7 @@ on their own lines if they change how a nearby marker is recognized.
 ## Section inheritance
 
 GoBlade carries deferred section parents with an unchanged capture. Once the callback rewrites
-a capture, GoBlade v0.8.0 supplies no API for remapping the deferred parent positions. A direct
+a capture, GoBlade v0.9.0 supplies no API for remapping the deferred parent positions. A direct
 `@parent` in a rewritten block can disappear from the result. Move `@parent` before or after
 the block:
 

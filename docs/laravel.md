@@ -2,7 +2,7 @@
 
 Register the directive with the GoBlade package in a Laravel for Go app so routes can render spaceless blocks from the application's Blade views.
 
-Use Laravel for Go v0.3.0 and GoBlade v0.8.0. If the application already configures Blade, add
+Use Laravel for Go v0.4.0 and GoBlade v0.9.0. If the application already configures Blade, add
 `spacelessapp.BladeOption()` to that configuration:
 
 ```go
@@ -49,17 +49,17 @@ Import `go.laravel.com/web` for the request and response types. The response bod
 
 ## Check views before serving
 
-GoBlade v0.8.0 discovers directive declarations in the Go package pattern passed to `--pkg` (which
+GoBlade v0.9.0 discovers directive declarations in the Go package pattern passed to `--pkg` (which
 accepts a single pattern, defaulting to `./...`). Point `--pkg` at the adapter package to check
 `@spaceless` / `@endspaceless` syntax in templates that use untyped maps:
 
 ```shellscript
-go run github.com/bowerbird-si/goblade/cmd/goblade@v0.8.0 check \
+go run github.com/bowerbird-si/goblade/cmd/goblade@v0.9.0 check \
   --views resources/blade \
   --pkg github.com/bowerbird-si/goblade-spaceless/blade
 ```
 
-Because `--pkg` selects a single pattern in GoBlade v0.8.0, pointing it at the adapter package does
+Because `--pkg` selects a single pattern in GoBlade v0.9.0, pointing it at the adapter package does
 not also load your application's view-model packages. Keep a render smoke test alongside
 `goblade check` when checking views that combine `@spaceless` with application view models.
 
